@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ethan Beirne, robot software testing</title>
+<meta name="description" content="Ethan Beirne finds out how robot software fails: drone fault tests, a navigation filter, and checks on robot training data.">
+<link rel="canonical" href="https://ebeirne.github.io/">
+<meta property="og:title" content="Ethan Beirne finds out how robot software fails">
+<meta property="og:description" content="Drone fault tests, a navigation filter, and checks on robot training data.">
+<meta property="og:url" content="https://ebeirne.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ebeirne.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='18' cy='16' r='11' fill='none' stroke='%23286b91' stroke-width='3' stroke-dasharray='5 3'/%3E%3Cpath d='M18 16L4 20' stroke='%23e2480d' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Ethan Beirne","url":"https://ebeirne.github.io/","address":{"@type":"PostalAddress","addressRegion":"NY","addressCountry":"US"},"sameAs":["https://github.com/ebeirne","https://www.linkedin.com/in/ethanbeirne","https://x.com/ethanbeirneLI"]}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--page:#fff;--field:#e8eef2;--ink:#13202a;--soft:#50606c;--line:#c9d4db;--in:#286b91;--over:#e2480d;--ring:#7b8d99}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0f171d;--field:#18242c;--ink:#e9eff3;--soft:#a3b2bc;--line:#2e3e49;--in:#6db3da;--over:#ff7a42;--ring:#78909e}}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font:400 1.0625rem/1.6 "Schibsted Grotesk",system-ui,sans-serif;background:var(--page);color:var(--ink)}
+.wrap{max-width:68rem;margin:0 auto;padding:0 clamp(1.1rem,4vw,2.5rem)}
+a{color:inherit;text-decoration-color:var(--in);text-decoration-thickness:2px;text-underline-offset:.2em}
+a:hover{text-decoration-color:var(--over)}
+:focus-visible{outline:3px solid var(--in);outline-offset:3px;border-radius:2px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.4rem 2rem;padding-block:1.4rem}
+header strong{font-weight:700}
+nav{display:flex;gap:1.4rem}
+h1{font-weight:700;font-size:clamp(2.5rem,7.2vw,5rem);line-height:1.02;letter-spacing:-.035em;text-wrap:balance;margin-top:clamp(1.5rem,5vw,3.5rem);max-width:14ch}
+.lede{font-size:clamp(1.12rem,2vw,1.3rem);line-height:1.5;max-width:38em;margin-top:1.2rem;color:var(--soft)}
+.acts{display:flex;flex-wrap:wrap;gap:.8rem 1.6rem;align-items:center;margin-top:1.5rem}
+.btn{display:inline-block;background:var(--ink);color:var(--page);text-decoration:none;font-weight:500;padding:.65rem 1.15rem;border-radius:.35rem}
+.btn:hover{background:var(--in)}
+figure.map{margin-top:clamp(2rem,5vw,3.2rem);background:var(--field)}
+.map .wrap{padding-block:1.4rem 1.3rem}
+.maptop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.3rem 2rem}
+.maptop h2{font-size:clamp(1.15rem,2.2vw,1.45rem);line-height:1.25;letter-spacing:-.01em}
+#clock{font-variant-numeric:tabular-nums;color:var(--soft)}
+.plot{position:relative;aspect-ratio:60/33;margin-top:.6rem}
+.plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.plot path,.plot circle,.plot line{vector-effect:non-scaling-stroke}
+.trk{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:opacity .15s}
+.hit{fill:none;stroke:transparent;stroke-width:18;pointer-events:stroke;cursor:pointer}
+.dim .trk{opacity:.18}.dim .trk.on{opacity:1;stroke-width:4}
+.lab{position:absolute;font-size:.86rem;line-height:1.25;color:var(--soft);white-space:nowrap;pointer-events:none}
+.keys{display:flex;flex-wrap:wrap;gap:.3rem 1.5rem;font-size:.95rem;align-items:center}
+.keys i{display:inline-block;width:1.5rem;height:3px;border-radius:2px;vertical-align:.28em;margin-right:.5rem}
+.keys button{font:inherit;color:inherit;background:none;border:1.5px solid var(--ring);border-radius:.35rem;padding:.25rem .8rem;cursor:pointer;margin-left:auto}
+.keys button:hover{border-color:var(--ink)}
+#info{min-height:1.6em;margin-top:.6rem}
+figcaption{color:var(--soft);font-size:.95rem;max-width:62em;margin-top:.3rem}
+section{padding-top:clamp(3rem,8vw,5.5rem)}
+section>h2{font-size:clamp(1.7rem,3.6vw,2.4rem);letter-spacing:-.025em;line-height:1.12}
+.proj{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1rem clamp(1.5rem,5vw,4rem);padding-block:2rem;border-bottom:1px solid var(--line)}
+.proj:last-of-type{border-bottom:0}
+.proj h3{font-size:clamp(1.3rem,2.6vw,1.7rem);line-height:1.18;letter-spacing:-.018em;text-wrap:balance}
+.proj p{margin-top:.75rem;max-width:36em}
+.proj .link{font-weight:500}
+.lim{color:var(--soft)}
+.big{font-size:clamp(2.6rem,6vw,3.8rem);font-weight:700;letter-spacing:-.04em;line-height:1}
+.fact{padding-top:.2rem}.fact p{margin-top:.4rem;color:var(--soft)}.fact+.fact{margin-top:1.4rem}
+.bars{display:grid;grid-template-columns:auto 1fr;gap:.45rem .8rem;align-items:center;margin-top:.3rem}
+.bars b{font-weight:400;font-size:.95rem}
+.bar{display:flex;align-items:center;gap:.5rem;font-variant-numeric:tabular-nums}
+.bar i{display:block;height:1.05rem;border-radius:0 4px 4px 0;background:var(--c)}
+.barh{font-weight:500;margin-top:1.3rem}.barh:first-child{margin-top:0}
+.jobs{display:grid;gap:1.8rem;margin-top:1.8rem}
+.job{display:grid;grid-template-columns:12rem 1fr;gap:.2rem 2rem}
+.job span{color:var(--soft)}.job p{max-width:42em}
+.plain{max-width:42em;margin-top:1rem}
+footer{margin-top:clamp(3rem,8vw,5.5rem);background:var(--field);padding-block:2.6rem}
+footer h2{font-size:clamp(1.7rem,3.6vw,2.4rem);letter-spacing:-.025em;line-height:1.12}
+details{margin-top:.7rem;font-size:.95rem}summary{cursor:pointer;width:fit-content}
+.tw{overflow-x:auto}table{border-collapse:collapse;margin-top:.6rem;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:.2rem 1.4rem .2rem 0;font-weight:400}th{color:var(--soft)}
+@media (max-width:44rem){.proj,.job{grid-template-columns:1fr}.job{gap:0}.lab{font-size:.75rem}.keys button{margin-left:0}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.trk{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><strong>Ethan Beirne</strong><nav aria-label="Page"><a href="#tests">Tests</a><a href="#experience">Experience</a><a href="#contact">Contact</a></nav></header>
+<main>
+<h1>I find out how robot software fails.</h1>
+<p class="lede">I use AI coding agents to break it on purpose, record what happens, and explain it in plain words. I'm open to sales, support and testing jobs, in New York or remote.</p>
+<div class="acts"><a class="btn" href="mailto:ethan.g.beirne@gmail.com">Email me</a><a href="https://github.com/ebeirne">GitHub</a><a href="https://www.linkedin.com/in/ethanbeirne">LinkedIn</a></div>
+</main>
+</div>
+
+<figure class="map">
+<div class="wrap">
+<div class="maptop"><h2>Where a simulated drone ends up when it loses GPS</h2><span id="clock" aria-hidden="true"></span></div>
+<div class="plot" id="plot" role="img" aria-label="Map of 16 simulated drone flights after losing GPS, seen from above. Twelve end more than 15 meters from where they started, most of them to the west. The worst drifted 32.6 meters."></div>
+<div class="keys"><span><i style="background:var(--over)"></i>Drifted past 15 m</span><span><i style="background:var(--in)"></i>Stayed inside</span><button id="replay" type="button">Replay</button></div>
+<p id="info" aria-live="polite">Tap or point at a line to see that flight.</p>
+<figcaption>Simulated PX4 flights, seen from above. Each one was hovering when I cut its GPS, then landed blind. I flew 60 of these and 12 drifted past 15 m. All 12 are here, plus four that didn't. I only kept the full logs for these 16, but the results of all 60 are on GitHub. The 15 m limit is this project's own, not PX4's.</figcaption>
+<details><summary>Show the numbers</summary><div class="tw"><table><thead><tr><th>Flight</th><th>Height when GPS was lost</th><th>Furthest drift</th></tr></thead><tbody id="rows"></tbody></table></div></details>
+</div>
+</figure>
+
+<div class="wrap">
+<section id="tests">
+<h2>Three tests, and what they can't tell you</h2>
+
+<article class="proj">
+<div>
+<h3>What does a drone do when a sensor dies in mid-air?</h3>
+<p>I broke the GPS, compass, barometer or battery on a simulated drone, over 300 flights. It passed five of the seven requirements for the drone, and losing GPS caused nearly every failure. My test setup missed its own target too: 32 flights needed a second try.</p>
+<p>In PX4 v1.17.0, the command that's meant to switch off GPS does nothing in this simulator. So every flight has to prove its fault in the log, or it doesn't count.</p>
+<p class="lim">Simulator only, no wind, always hovering. PX4 has since rebuilt that command.</p>
+<p class="link"><a href="https://github.com/ebeirne/px4-fault-tests">See the PX4 tests</a></p>
+</div>
+<div>
+<div class="fact"><div class="big">12 of 60</div><p>flights drifted past 15 m after losing GPS</p></div>
+<div class="fact"><div class="big">5 seconds</div><p>for the drone to notice and start landing, every time</p></div>
+</div>
+</article>
+
+<article class="proj">
+<div>
+<h3>When a drone's position is wrong, does it know?</h3>
+<p>A navigation filter in C++ that watches for bad position data and raises a flag. I ran it 27,000 times on three real drone recordings it had never seen, 24,000 of them with a fault.</p>
+<p class="lim">The motion data is real, but the position fixes were simulated. The checks also make it less accurate when data arrives late or drops out, and 6% of fault-free runs raised a false alarm.</p>
+<p class="link"><a href="https://github.com/ebeirne/drone-nav-filter">See the navigation filter</a></p>
+</div>
+<div>
+<p class="barh">Wrong, and said it was fine: all runs</p>
+<div class="bars"><b>Basic filter</b><div class="bar" style="--c:var(--over)"><i style="width:45.6%"></i>46%</div><b>With checks</b><div class="bar" style="--c:var(--in)"><i style="width:4.2%"></i>4%</div></div>
+<p class="barh">Only when the position slowly drifts away</p>
+<div class="bars"><b>Basic filter</b><div class="bar" style="--c:var(--over)"><i style="width:80.5%"></i>80%</div><b>With checks</b><div class="bar" style="--c:var(--in)"><i style="width:37.4%"></i>37%</div></div>
+</div>
+</article>
+
+<article class="proj">
+<div>
+<h3>What's wrong with this robot recording?</h3>
+<p>Handoff checks robot training data before anyone uses it. I ran it on 6,640 public recordings. It flagged about 1%, not counting two datasets that repeat commands by design.</p>
+<p>In a separate check, one public dataset turned out to use the same numbers for where the arm was and where it was told to go, one frame apart. <a href="https://github.com/huggingface/lerobot/issues/5184">I reported it to Hugging Face</a>. I also got <a href="https://github.com/s1g6r/rdq/pull/2">a small fix merged</a> into rdq, another tool that does this job.</p>
+<p class="lim">An outside user confirmed that fault, but Hugging Face hasn't replied yet. rdq covers more checks than Handoff does.</p>
+<p class="link"><a href="https://github.com/ebeirne/handoff">See Handoff</a></p>
+</div>
+<div>
+<div class="fact"><div class="big">6,640</div><p>public robot recordings checked</p></div>
+</div>
+</article>
+</section>
+
+<section id="how">
+<h2>Who writes the code</h2>
+<p class="plain">Claude Code, an AI coding agent, wrote the code and tests in all three projects, and the pass or fail requirements in the two drone ones. I chose the projects, asked for lots of randomized runs, and approved each step. I'm learning the math and code behind them now.</p>
+</section>
+
+<section id="experience">
+<h2>Experience</h2>
+<div class="jobs">
+<div class="job"><span>2026 to now</span><div><strong>Founder, LIANS AI</strong><p>My company makes <a href="https://ebeirne.github.io/camino-site/">Camino</a>, road records for small towns. I also sent 500+ cold emails in December 2026. Four business owners wrote back interested, and lenders at two banks agreed to calls.</p></div></div>
+<div class="job"><span>2023 to 2026</span><div><strong>Manager, Chipotle, Garden City</strong><p>Hired and trained crew, and ran a prep team of five through the lunch and dinner rush.</p></div></div>
+<div class="job"><span>2024 to 2025</span><div><strong>Director of Outreach, Queens College Ascend</strong><p>Led a team of ten and booked events with outside companies.</p></div></div>
+<div class="job"><span>Until 2025</span><div><strong>Queens College</strong><p>Applied mathematics and economics. I left before finishing.</p></div></div>
+</div>
+<p class="plain">I also make videos and websites. <a href="https://ebeirne.github.io/portfolio/">That work is here</a>.</p>
+</section>
+</div>
+
+<footer id="contact"><div class="wrap">
+<h2>Hiring? Email me</h2>
+<p class="plain">Tell me about the job at <a href="mailto:ethan.g.beirne@gmail.com">ethan.g.beirne@gmail.com</a> and I'll send my resume.</p>
+</div></footer>
+
+<script>
+const F=[{"run":116,"drift":11.4,"alt":12.4,"fs":5.2,"p":[[-0.51,-0.22],[-0.53,-0.37],[-0.49,-0.55],[-0.52,-0.72],[-0.72,-0.87],[-1.08,-0.99],[-1.56,-1.1],[-2.16,-1.19],[-2.9,-1.27],[-3.76,-1.33],[-4.7,-1.39],[-5.66,-1.44],[-6.34,-1.49],[-6.76,-1.53],[-7.02,-1.57],[-7.2,-1.61],[-7.36,-1.62],[-7.49,-1.62],[-7.6,-1.63],[-7.69,-1.62],[-7.76,-1.62],[-7.83,-1.62],[-7.89,-1.62],[-7.96,-1.6],[-8.04,-1.58],[-8.14,-1.55],[-8.25,-1.52],[-8.38,-1.49],[-8.52,-1.46],[-8.65,-1.42],[-8.8,-1.39],[-8.95,-1.37],[-9.11,-1.33],[-9.27,-1.29],[-9.44,-1.26],[-9.62,-1.23],[-9.8,-1.22],[-9.97,-1.22],[-10.13,-1.23],[-10.27,-1.24],[-10.4,-1.26],[-10.54,-1.27],[-10.68,-1.29],[-10.82,-1.32],[-10.96,-1.34],[-11.11,-1.37],[-11.26,-1.4],[-11.28,-1.41],[-11.28,-1.41],[-11.28,-1.41],[-11.28,-1.41],[-11.28,-1.41]]},{"run":146,"drift":10.7,"alt":30.3,"fs":5.3,"p":[[0.73,-0.15],[0.97,-0.2],[1.17,-0.24],[1.46,-0.27],[1.9,-0.31],[2.48,-0.34],[3.19,-0.4],[4.0,-0.46],[4.9,-0.53],[5.86,-0.62],[6.97,-0.71],[8.14,-0.81],[9.0,-0.89],[9.54,-0.94],[9.88,-1.0],[10.09,-1.05],[10.23,-1.1],[10.33,-1.15],[10.42,-1.19],[10.5,-1.23],[10.56,-1.28],[10.61,-1.32],[10.64,-1.37],[10.65,-1.41],[10.64,-1.45],[10.62,-1.51],[10.6,-1.57],[10.57,-1.63],[10.53,-1.7],[10.47,-1.75],[10.4,-1.8],[10.32,-1.86],[10.22,-1.91],[10.11,-1.97],[10.0,-2.04],[9.89,-2.12],[9.77,-2.21],[9.66,-2.3],[9.55,-2.38],[9.44,-2.47],[9.33,-2.56],[9.25,-2.65],[9.17,-2.75],[9.1,-2.86],[9.02,-2.96],[8.95,-3.07],[8.89,-3.18],[8.81,-3.3],[8.73,-3.43],[8.66,-3.55],[8.59,-3.68],[8.51,-3.8],[8.42,-3.91],[8.32,-4.02],[8.21,-4.12],[8.1,-4.22],[8.0,-4.32],[7.9,-4.43],[7.79,-4.54],[7.66,-4.66],[7.51,-4.77],[7.38,-4.87],[7.24,-4.98],[7.11,-5.08],[6.98,-5.17],[6.85,-5.25],[6.75,-5.34],[6.65,-5.43],[6.54,-5.52],[6.42,-5.62],[6.3,-5.73],[6.18,-5.83],[6.04,-5.92],[5.9,-6.01],[5.74,-6.1],[5.57,-6.17],[5.4,-6.22],[5.23,-6.27],[5.05,-6.32],[4.85,-6.35],[4.65,-6.39],[4.46,-6.43],[4.26,-6.46],[4.08,-6.49],[3.93,-6.5],[3.81,-6.49],[3.7,-6.48],[3.58,-6.46],[3.47,-6.46],[3.38,-6.46],[3.29,-6.47],[3.2,-6.48],[3.12,-6.49],[3.05,-6.5],[2.96,-6.51],[2.84,-6.52],[2.71,-6.53],[2.56,-6.54],[2.4,-6.56],[2.22,-6.58],[2.02,-6.59],[1.79,-6.61],[1.77,-6.61],[1.77,-6.61],[1.77,-6.61],[1.77,-6.61],[1.77,-6.61],[1.77,-6.61],[1.77,-6.61],[1.77,-6.61],[1.77,-6.61],[1.77,-6.61],[1.77,-6.61],[1.77,-6.61],[1.77,-6.61],[1.77,-6.61],[1.77,-6.61],[1.77,-6.61],[1.77,-6.61],[1.77,-6.61],[1.77,-6.61],[1.77,-6.61],[1.77,-6.61]]},{"run":16,"drift":23.5,"alt":21.0,"fs":5.2,"p":[[0.15,-0.04],[0.29,-0.09],[0.43,-0.14],[0.56,-0.21],[0.7,-0.3],[0.9,-0.43],[1.18,-0.57],[1.58,-0.75],[2.11,-0.98],[2.77,-1.22],[3.53,-1.47],[4.36,-1.7],[4.99,-1.88],[5.45,-2.01],[5.78,-2.09],[6.03,-2.16],[6.23,-2.22],[6.39,-2.27],[6.53,-2.31],[6.66,-2.35],[6.78,-2.39],[6.9,-2.44],[7.01,-2.51],[7.12,-2.58],[7.23,-2.66],[7.35,-2.74],[7.47,-2.83],[7.61,-2.91],[7.73,-3.01],[7.88,-3.11],[8.03,-3.21],[8.18,-3.32],[8.35,-3.43],[8.54,-3.55],[8.75,-3.66],[8.97,-3.78],[9.21,-3.9],[9.44,-4.0],[9.69,-4.1],[9.95,-4.2],[10.23,-4.3],[10.51,-4.4],[10.8,-4.5],[11.09,-4.59],[11.37,-4.69],[11.64,-4.79],[11.91,-4.9],[12.2,-5.01],[12.53,-5.13],[12.88,-5.25],[13.28,-5.38],[13.71,-5.52],[14.15,-5.67],[14.6,-5.81],[15.05,-5.97],[15.49,-6.13],[15.93,-6.29],[16.38,-6.46],[16.83,-6.63],[17.28,-6.8],[17.71,-6.95],[18.13,-7.08],[18.56,-7.21],[18.98,-7.32],[19.39,-7.42],[19.77,-7.5],[20.14,-7.56],[20.47,-7.59],[20.77,-7.62],[21.06,-7.63],[21.32,-7.64],[21.56,-7.65],[21.78,-7.65],[21.97,-7.65],[22.16,-7.66],[22.27,-7.66],[22.27,-7.66],[22.27,-7.66],[22.27,-7.66],[22.27,-7.66],[22.27,-7.66],[22.27,-7.66],[22.27,-7.66],[22.27,-7.66],[22.27,-7.66],[22.27,-7.66],[22.27,-7.66],[22.27,-7.66],[22.27,-7.66],[22.27,-7.66],[22.27,-7.66],[22.27,-7.66],[22.27,-7.66],[22.27,-7.66],[22.27,-7.66],[22.27,-7.66],[22.27,-7.66]]},{"run":171,"drift":15.8,"alt":17.2,"fs":5.2,"p":[[-0.47,-0.0],[-0.56,0.0],[-0.59,0.03],[-0.56,0.03],[-0.49,0.01],[-0.42,-0.02],[-0.32,-0.07],[-0.22,-0.11],[-0.16,-0.14],[-0.12,-0.13],[-0.07,-0.1],[-0.02,-0.06],[-0.05,-0.04],[-0.16,-0.05],[-0.3,-0.07],[-0.46,-0.11],[-0.61,-0.15],[-0.78,-0.19],[-0.95,-0.23],[-1.15,-0.26],[-1.36,-0.29],[-1.58,-0.32],[-1.8,-0.36],[-2.03,-0.4],[-2.27,-0.45],[-2.52,-0.5],[-2.78,-0.54],[-3.05,-0.59],[-3.31,-0.65],[-3.57,-0.72],[-3.85,-0.79],[-4.14,-0.87],[-4.43,-0.96],[-4.72,-1.05],[-5.02,-1.13],[-5.33,-1.23],[-5.63,-1.33],[-5.93,-1.45],[-6.25,-1.59],[-6.56,-1.72],[-6.87,-1.86],[-7.17,-1.99],[-7.47,-2.13],[-7.76,-2.27],[-8.04,-2.42],[-8.34,-2.57],[-8.63,-2.73],[-8.93,-2.89],[-9.25,-3.05],[-9.59,-3.22],[-9.93,-3.4],[-10.28,-3.58],[-10.66,-3.76],[-11.04,-3.94],[-11.45,-4.11],[-11.85,-4.26],[-12.26,-4.4],[-12.67,-4.52],[-13.06,-4.64],[-13.45,-4.75],[-13.84,-4.84],[-14.26,-4.93],[-14.71,-5.0],[-14.93,-5.03],[-14.93,-5.03],[-14.93,-5.03],[-14.93,-5.03],[-14.93,-5.03],[-14.93,-5.03],[-14.93,-5.03],[-14.93,-5.03],[-14.93,-5.03],[-14.93,-5.03],[-14.93,-5.03],[-14.93,-5.03],[-14.93,-5.03],[-14.93,-5.03],[-14.93,-5.03],[-14.93,-5.03],[-14.93,-5.03],[-14.93,-5.03],[-14.93,-5.03],[-14.93,-5.03],[-14.93,-5.03],[-14.93,-5.03],[-14.93,-5.03]]},{"run":176,"drift":9.0,"alt":10.7,"fs":5.2,"p":[[0.04,-0.01],[0.01,-0.01],[-0.07,0.01],[-0.25,0.06],[-0.57,0.15],[-1.04,0.27],[-1.62,0.43],[-2.3,0.61],[-3.07,0.85],[-3.9,1.14],[-4.75,1.45],[-5.56,1.73],[-6.15,1.93],[-6.55,2.06],[-6.81,2.14],[-6.99,2.21],[-7.1,2.27],[-7.17,2.34],[-7.2,2.42],[-7.2,2.49],[-7.21,2.58],[-7.22,2.66],[-7.26,2.74],[-7.31,2.81],[-7.37,2.88],[-7.46,2.94],[-7.56,2.98],[-7.67,3.01],[-7.78,3.02],[-7.88,3.03],[-7.98,3.01],[-8.08,2.98],[-8.17,2.94],[-8.26,2.89],[-8.35,2.83],[-8.43,2.78],[-8.51,2.71],[-8.58,2.65],[-8.64,2.57],[-8.69,2.49],[-8.72,2.4],[-8.75,2.3],[-8.75,2.24],[-8.75,2.24],[-8.75,2.24],[-8.75,2.24],[-8.75,2.24],[-8.75,2.24],[-8.75,2.24]]},{"run":216,"drift":19.6,"alt":20.8,"fs":5.1,"p":[[-0.35,0.09],[-0.38,0.07],[-0.38,0.07],[-0.39,0.13],[-0.42,0.26],[-0.48,0.47],[-0.58,0.74],[-0.7,1.06],[-0.87,1.42],[-1.06,1.82],[-1.29,2.26],[-1.51,2.68],[-1.72,2.96],[-1.9,3.13],[-2.09,3.24],[-2.26,3.3],[-2.4,3.33],[-2.54,3.35],[-2.67,3.36],[-2.81,3.38],[-2.95,3.38],[-3.11,3.4],[-3.3,3.43],[-3.49,3.47],[-3.69,3.51],[-3.88,3.55],[-4.08,3.59],[-4.27,3.63],[-4.45,3.66],[-4.62,3.7],[-4.79,3.73],[-4.97,3.76],[-5.17,3.78],[-5.37,3.8],[-5.57,3.81],[-5.79,3.81],[-6.03,3.81],[-6.27,3.8],[-6.51,3.78],[-6.75,3.75],[-7.01,3.72],[-7.27,3.69],[-7.55,3.68],[-7.84,3.67],[-8.13,3.68],[-8.39,3.69],[-8.63,3.7],[-8.86,3.72],[-9.1,3.75],[-9.36,3.81],[-9.65,3.88],[-9.97,3.95],[-10.31,4.01],[-10.68,4.06],[-11.06,4.11],[-11.46,4.16],[-11.88,4.22],[-12.31,4.29],[-12.74,4.36],[-13.17,4.44],[-13.61,4.53],[-14.06,4.64],[-14.53,4.75],[-15.01,4.87],[-15.5,5.0],[-15.99,5.12],[-16.46,5.23],[-16.9,5.33],[-17.32,5.42],[-17.73,5.51],[-18.14,5.59],[-18.54,5.65],[-18.73,5.68],[-18.73,5.68],[-18.73,5.68],[-18.73,5.68],[-18.73,5.68],[-18.73,5.68],[-18.73,5.68],[-18.73,5.68],[-18.73,5.68],[-18.73,5.68],[-18.73,5.68],[-18.73,5.68],[-18.73,5.68],[-18.73,5.68],[-18.73,5.68],[-18.73,5.68],[-18.73,5.68],[-18.73,5.68],[-18.73,5.68],[-18.73,5.68],[-18.73,5.68],[-18.73,5.68],[-18.73,5.68],[-18.73,5.68],[-18.73,5.68]]},{"run":221,"drift":17.0,"alt":8.6,"fs":5.1,"p":[[-0.5,-0.02],[-0.66,-0.08],[-0.81,-0.12],[-1.01,-0.15],[-1.33,-0.16],[-1.78,-0.16],[-2.36,-0.14],[-3.11,-0.12],[-4.0,-0.09],[-5.03,-0.04],[-6.24,0.03],[-7.51,0.1],[-8.47,0.17],[-9.19,0.22],[-9.77,0.26],[-10.26,0.3],[-10.68,0.34],[-11.07,0.38],[-11.43,0.42],[-11.77,0.46],[-12.1,0.5],[-12.44,0.55],[-12.76,0.61],[-13.08,0.65],[-13.37,0.69],[-13.66,0.72],[-13.93,0.73],[-14.21,0.74],[-14.49,0.75],[-14.77,0.75],[-15.04,0.74],[-15.3,0.72],[-15.54,0.69],[-15.8,0.66],[-16.07,0.63],[-16.35,0.58],[-16.66,0.52],[-16.97,0.46],[-16.99,0.45],[-16.99,0.45],[-16.99,0.45],[-16.99,0.45],[-16.99,0.45],[-16.99,0.45],[-16.99,0.45],[-16.99,0.45]]},{"run":241,"drift":15.2,"alt":28.3,"fs":5.2,"p":[[-0.07,-0.2],[-0.06,-0.22],[-0.06,-0.22],[-0.08,-0.22],[-0.07,-0.24],[-0.08,-0.27],[-0.1,-0.31],[-0.14,-0.35],[-0.19,-0.39],[-0.28,-0.42],[-0.45,-0.44],[-0.67,-0.46],[-0.88,-0.47],[-1.07,-0.47],[-1.26,-0.46],[-1.47,-0.43],[-1.69,-0.38],[-1.9,-0.33],[-2.1,-0.28],[-2.26,-0.24],[-2.39,-0.2],[-2.51,-0.17],[-2.63,-0.12],[-2.75,-0.07],[-2.89,-0.02],[-3.04,0.04],[-3.18,0.09],[-3.32,0.15],[-3.45,0.22],[-3.57,0.29],[-3.68,0.36],[-3.8,0.42],[-3.94,0.49],[-4.09,0.56],[-4.25,0.63],[-4.41,0.69],[-4.55,0.74],[-4.68,0.79],[-4.8,0.84],[-4.94,0.9],[-5.08,0.97],[-5.22,1.05],[-5.34,1.12],[-5.45,1.2],[-5.57,1.28],[-5.7,1.36],[-5.87,1.44],[-6.07,1.53],[-6.27,1.62],[-6.51,1.71],[-6.77,1.8],[-7.05,1.91],[-7.34,2.03],[-7.63,2.15],[-7.9,2.26],[-8.17,2.37],[-8.44,2.48],[-8.71,2.58],[-8.95,2.67],[-9.18,2.74],[-9.41,2.82],[-9.64,2.89],[-9.88,2.96],[-10.12,3.02],[-10.34,3.08],[-10.56,3.13],[-10.78,3.18],[-11.0,3.23],[-11.22,3.27],[-11.41,3.32],[-11.6,3.38],[-11.76,3.44],[-11.88,3.5],[-11.98,3.56],[-12.08,3.61],[-12.16,3.66],[-12.23,3.7],[-12.29,3.73],[-12.35,3.75],[-12.4,3.77],[-12.45,3.8],[-12.5,3.82],[-12.56,3.84],[-12.61,3.84],[-12.66,3.82],[-12.7,3.79],[-12.76,3.75],[-12.82,3.71],[-12.9,3.67],[-13.01,3.64],[-13.13,3.61],[-13.26,3.58],[-13.41,3.56],[-13.56,3.54],[-13.72,3.53],[-13.87,3.52],[-14.01,3.51],[-14.15,3.5],[-14.31,3.49],[-14.49,3.48],[-14.69,3.47],[-14.84,3.48],[-14.84,3.48],[-14.84,3.48],[-14.84,3.48],[-14.84,3.48],[-14.84,3.48],[-14.84,3.48],[-14.84,3.48],[-14.84,3.48],[-14.84,3.48],[-14.84,3.48],[-14.84,3.48],[-14.84,3.48],[-14.84,3.48],[-14.84,3.48],[-14.84,3.48],[-14.84,3.48]]},{"run":251,"drift":15.04,"alt":25.3,"fs":5.2,"p":[[0.2,0.04],[0.3,0.06],[0.42,0.11],[0.58,0.2],[0.76,0.37],[0.95,0.6],[1.18,0.92],[1.38,1.3],[1.57,1.72],[1.74,2.18],[1.89,2.67],[2.0,3.16],[2.03,3.51],[1.98,3.72],[1.88,3.85],[1.77,3.93],[1.64,3.98],[1.51,3.99],[1.36,3.98],[1.22,3.96],[1.08,3.93],[0.97,3.88],[0.86,3.82],[0.76,3.75],[0.65,3.66],[0.54,3.56],[0.44,3.45],[0.35,3.34],[0.28,3.23],[0.22,3.12],[0.17,3.0],[0.11,2.88],[0.03,2.75],[-0.08,2.6],[-0.23,2.46],[-0.39,2.3],[-0.57,2.15],[-0.75,2.0],[-0.94,1.85],[-1.1,1.71],[-1.25,1.57],[-1.38,1.45],[-1.51,1.32],[-1.64,1.2],[-1.78,1.08],[-1.94,0.96],[-2.1,0.83],[-2.28,0.71],[-2.45,0.59],[-2.62,0.47],[-2.78,0.35],[-2.93,0.24],[-3.06,0.13],[-3.18,0.02],[-3.3,-0.08],[-3.43,-0.17],[-3.56,-0.26],[-3.69,-0.35],[-3.81,-0.42],[-3.92,-0.5],[-4.04,-0.58],[-4.19,-0.68],[-4.39,-0.79],[-4.63,-0.92],[-4.89,-1.08],[-5.17,-1.25],[-5.46,-1.43],[-5.78,-1.61],[-6.11,-1.8],[-6.44,-1.97],[-6.76,-2.12],[-7.09,-2.28],[-7.42,-2.44],[-7.75,-2.58],[-8.1,-2.73],[-8.46,-2.87],[-8.85,-3.03],[-9.26,-3.18],[-9.66,-3.32],[-10.06,-3.44],[-10.45,-3.55],[-10.84,-3.64],[-11.23,-3.74],[-11.6,-3.84],[-11.96,-3.94],[-12.29,-4.03],[-12.59,-4.12],[-12.85,-4.2],[-13.1,-4.26],[-13.32,-4.32],[-13.54,-4.37],[-13.74,-4.44],[-13.94,-4.51],[-14.15,-4.57],[-14.31,-4.61],[-14.31,-4.61],[-14.31,-4.61],[-14.31,-4.61],[-14.31,-4.61],[-14.31,-4.61],[-14.31,-4.61],[-14.31,-4.61],[-14.31,-4.61],[-14.31,-4.61],[-14.31,-4.61],[-14.31,-4.61],[-14.31,-4.61]]},{"run":26,"drift":32.6,"alt":30.1,"fs":5.3,"p":[[-0.44,0.01],[-0.52,0.03],[-0.62,0.05],[-0.78,0.07],[-1.07,0.08],[-1.52,0.06],[-2.12,0.01],[-2.83,-0.06],[-3.59,-0.13],[-4.38,-0.19],[-5.24,-0.26],[-6.15,-0.33],[-6.83,-0.37],[-7.26,-0.39],[-7.56,-0.39],[-7.77,-0.38],[-7.96,-0.37],[-8.12,-0.36],[-8.28,-0.34],[-8.42,-0.32],[-8.52,-0.28],[-8.6,-0.24],[-8.66,-0.19],[-8.73,-0.15],[-8.8,-0.11],[-8.88,-0.07],[-8.97,-0.04],[-9.04,-0.02],[-9.11,-0.01],[-9.19,-0.02],[-9.27,-0.04],[-9.37,-0.07],[-9.48,-0.11],[-9.58,-0.15],[-9.68,-0.2],[-9.78,-0.26],[-9.89,-0.33],[-10.02,-0.41],[-10.18,-0.5],[-10.39,-0.62],[-10.62,-0.74],[-10.88,-0.87],[-11.16,-1.0],[-11.45,-1.14],[-11.76,-1.29],[-12.07,-1.44],[-12.36,-1.58],[-12.64,-1.71],[-12.93,-1.83],[-13.22,-1.95],[-13.52,-2.08],[-13.83,-2.22],[-14.16,-2.36],[-14.48,-2.49],[-14.81,-2.64],[-15.13,-2.79],[-15.43,-2.94],[-15.74,-3.1],[-16.04,-3.25],[-16.34,-3.41],[-16.65,-3.57],[-16.96,-3.72],[-17.28,-3.86],[-17.59,-3.99],[-17.91,-4.12],[-18.24,-4.24],[-18.58,-4.36],[-18.98,-4.48],[-19.4,-4.61],[-19.86,-4.74],[-20.33,-4.89],[-20.79,-5.03],[-21.25,-5.17],[-21.68,-5.3],[-22.11,-5.44],[-22.53,-5.58],[-22.94,-5.72],[-23.34,-5.86],[-23.72,-5.99],[-24.09,-6.12],[-24.46,-6.25],[-24.83,-6.37],[-25.23,-6.51],[-25.64,-6.66],[-26.04,-6.81],[-26.45,-6.96],[-26.84,-7.1],[-27.24,-7.23],[-27.62,-7.36],[-28.01,-7.49],[-28.39,-7.62],[-28.76,-7.75],[-29.11,-7.86],[-29.44,-7.96],[-29.75,-8.04],[-30.04,-8.12],[-30.3,-8.19],[-30.54,-8.24],[-30.78,-8.29],[-31.02,-8.33],[-31.26,-8.36],[-31.48,-8.38],[-31.48,-8.38],[-31.48,-8.38],[-31.48,-8.38],[-31.48,-8.38],[-31.48,-8.38],[-31.48,-8.38],[-31.48,-8.38],[-31.48,-8.38]]},{"run":31,"drift":16.5,"alt":6.8,"fs":5.2,"p":[[-0.51,0.08],[-0.7,0.09],[-0.9,0.08],[-1.2,0.05],[-1.65,0.0],[-2.24,-0.08],[-2.93,-0.2],[-3.74,-0.33],[-4.71,-0.5],[-5.84,-0.71],[-7.13,-0.97],[-8.47,-1.24],[-9.52,-1.47],[-10.3,-1.68],[-10.91,-1.86],[-11.4,-2.02],[-11.82,-2.18],[-12.21,-2.33],[-12.55,-2.47],[-12.88,-2.61],[-13.22,-2.75],[-13.57,-2.88],[-13.91,-3.01],[-14.23,-3.11],[-14.53,-3.19],[-14.81,-3.25],[-15.08,-3.29],[-15.35,-3.33],[-15.61,-3.36],[-15.9,-3.39],[-16.13,-3.42],[-16.13,-3.42],[-16.13,-3.42],[-16.13,-3.42],[-16.13,-3.42],[-16.13,-3.42],[-16.13,-3.42],[-16.13,-3.42],[-16.13,-3.42],[-16.13,-3.42],[-16.13,-3.42],[-16.13,-3.42],[-16.13,-3.42],[-16.13,-3.42],[-16.13,-3.42],[-16.13,-3.42],[-16.13,-3.42],[-16.13,-3.42],[-16.13,-3.42],[-16.13,-3.42],[-16.13,-3.42],[-16.13,-3.42],[-16.13,-3.42],[-16.13,-3.42]]},{"run":51,"drift":5.9,"alt":19.4,"fs":5.1,"p":[[0.41,-0.17],[0.64,-0.23],[0.88,-0.3],[1.14,-0.38],[1.43,-0.46],[1.76,-0.55],[2.12,-0.63],[2.52,-0.71],[2.98,-0.78],[3.5,-0.86],[4.09,-0.94],[4.73,-1.01],[5.18,-1.06],[5.45,-1.1],[5.62,-1.14],[5.73,-1.17],[5.79,-1.2],[5.82,-1.22],[5.82,-1.24],[5.81,-1.26],[5.8,-1.29],[5.78,-1.33],[5.74,-1.37],[5.68,-1.42],[5.61,-1.47],[5.52,-1.53],[5.42,-1.59],[5.33,-1.66],[5.23,-1.73],[5.12,-1.8],[5.01,-1.87],[4.9,-1.94],[4.76,-2.0],[4.64,-2.05],[4.51,-2.11],[4.4,-2.17],[4.29,-2.24],[4.18,-2.31],[4.07,-2.38],[3.95,-2.45],[3.83,-2.51],[3.72,-2.58],[3.63,-2.66],[3.56,-2.75],[3.51,-2.84],[3.47,-2.94],[3.43,-3.03],[3.4,-3.12],[3.38,-3.21],[3.36,-3.31],[3.36,-3.4],[3.36,-3.49],[3.36,-3.58],[3.37,-3.67],[3.37,-3.74],[3.36,-3.81],[3.33,-3.88],[3.28,-3.95],[3.21,-4.02],[3.09,-4.08],[2.92,-4.14],[2.71,-4.2],[2.47,-4.27],[2.22,-4.35],[1.98,-4.43],[1.75,-4.5],[1.54,-4.57],[1.34,-4.64],[1.15,-4.7],[1.03,-4.75],[1.03,-4.75],[1.03,-4.75],[1.03,-4.75],[1.03,-4.75],[1.03,-4.75],[1.03,-4.75],[1.03,-4.75]]},{"run":6,"drift":19.7,"alt":17.5,"fs":5.2,"p":[[-0.12,0.0],[-0.16,0.05],[-0.23,0.11],[-0.42,0.18],[-0.77,0.24],[-1.27,0.31],[-1.93,0.4],[-2.7,0.5],[-3.58,0.63],[-4.58,0.8],[-5.69,1.04],[-6.85,1.3],[-7.72,1.49],[-8.34,1.6],[-8.79,1.66],[-9.15,1.71],[-9.45,1.75],[-9.73,1.78],[-9.99,1.8],[-10.26,1.79],[-10.56,1.76],[-10.86,1.7],[-11.16,1.63],[-11.47,1.55],[-11.78,1.46],[-12.06,1.38],[-12.34,1.29],[-12.59,1.2],[-12.84,1.1],[-13.07,0.98],[-13.29,0.86],[-13.49,0.74],[-13.67,0.63],[-13.83,0.52],[-13.99,0.41],[-14.17,0.29],[-14.35,0.16],[-14.55,0.03],[-14.75,-0.1],[-14.97,-0.24],[-15.18,-0.39],[-15.39,-0.53],[-15.61,-0.69],[-15.83,-0.85],[-16.04,-1.01],[-16.24,-1.16],[-16.42,-1.32],[-16.6,-1.46],[-16.77,-1.61],[-16.95,-1.75],[-17.13,-1.89],[-17.32,-2.03],[-17.49,-2.17],[-17.65,-2.29],[-17.78,-2.4],[-17.88,-2.49],[-17.97,-2.57],[-18.06,-2.65],[-18.16,-2.73],[-18.27,-2.81],[-18.38,-2.88],[-18.5,-2.95],[-18.6,-3.02],[-18.69,-3.07],[-18.78,-3.11],[-18.87,-3.14],[-18.98,-3.17],[-19.11,-3.18],[-19.24,-3.19],[-19.36,-3.19],[-19.46,-3.18],[-19.46,-3.18],[-19.46,-3.18],[-19.46,-3.18],[-19.46,-3.18],[-19.46,-3.18],[-19.46,-3.18],[-19.46,-3.18],[-19.46,-3.18],[-19.46,-3.18],[-19.46,-3.18],[-19.46,-3.18],[-19.46,-3.18],[-19.46,-3.18],[-19.46,-3.18],[-19.46,-3.18],[-19.46,-3.18],[-19.46,-3.18],[-19.46,-3.18],[-19.46,-3.18],[-19.46,-3.18],[-19.46,-3.18],[-19.46,-3.18]]},{"run":76,"drift":17.8,"alt":28.0,"fs":5.1,"p":[[-0.11,-0.0],[0.01,-0.06],[0.2,-0.14],[0.46,-0.21],[0.75,-0.25],[1.06,-0.26],[1.39,-0.24],[1.75,-0.2],[2.12,-0.13],[2.5,-0.04],[2.89,0.07],[3.28,0.19],[3.58,0.26],[3.81,0.29],[3.99,0.31],[4.16,0.3],[4.32,0.27],[4.48,0.22],[4.65,0.16],[4.82,0.09],[5.01,0.01],[5.21,-0.08],[5.39,-0.17],[5.57,-0.26],[5.77,-0.34],[5.96,-0.43],[6.16,-0.51],[6.37,-0.59],[6.58,-0.67],[6.78,-0.75],[6.98,-0.83],[7.18,-0.9],[7.38,-0.96],[7.59,-1.02],[7.79,-1.07],[8.0,-1.13],[8.22,-1.19],[8.45,-1.25],[8.69,-1.31],[8.93,-1.36],[9.19,-1.43],[9.46,-1.5],[9.72,-1.58],[9.98,-1.67],[10.24,-1.77],[10.48,-1.87],[10.71,-1.98],[10.92,-2.09],[11.1,-2.2],[11.26,-2.3],[11.41,-2.38],[11.56,-2.47],[11.71,-2.57],[11.86,-2.67],[12.01,-2.78],[12.16,-2.89],[12.29,-2.97],[12.41,-3.04],[12.54,-3.12],[12.65,-3.19],[12.75,-3.26],[12.83,-3.33],[12.87,-3.37],[12.9,-3.41],[12.92,-3.45],[12.91,-3.47],[12.89,-3.49],[12.86,-3.5],[12.83,-3.51],[12.82,-3.52],[12.84,-3.54],[12.87,-3.55],[12.92,-3.58],[12.99,-3.62],[13.08,-3.67],[13.18,-3.72],[13.27,-3.77],[13.36,-3.82],[13.46,-3.87],[13.58,-3.92],[13.72,-3.98],[13.86,-4.03],[14.0,-4.07],[14.14,-4.12],[14.29,-4.17],[14.45,-4.22],[14.63,-4.28],[14.82,-4.33],[15.04,-4.39],[15.28,-4.44],[15.51,-4.51],[15.74,-4.58],[15.98,-4.65],[16.21,-4.73],[16.44,-4.81],[16.67,-4.89],[16.89,-4.96],[17.08,-5.02],[17.1,-5.03],[17.1,-5.03],[17.1,-5.03],[17.1,-5.03],[17.1,-5.03],[17.1,-5.03],[17.1,-5.03],[17.1,-5.03]]},{"run":81,"drift":28.0,"alt":30.4,"fs":5.2,"p":[[0.02,-0.03],[-0.01,-0.07],[0.0,-0.12],[0.06,-0.19],[0.14,-0.3],[0.26,-0.46],[0.39,-0.66],[0.49,-0.92],[0.54,-1.23],[0.57,-1.58],[0.57,-1.97],[0.57,-2.39],[0.49,-2.71],[0.36,-2.95],[0.19,-3.14],[-0.01,-3.29],[-0.22,-3.42],[-0.42,-3.53],[-0.63,-3.63],[-0.83,-3.74],[-1.06,-3.85],[-1.31,-3.97],[-1.58,-4.09],[-1.84,-4.22],[-2.11,-4.35],[-2.37,-4.48],[-2.61,-4.6],[-2.84,-4.71],[-3.09,-4.81],[-3.36,-4.9],[-3.63,-4.98],[-3.9,-5.05],[-4.17,-5.11],[-4.47,-5.16],[-4.79,-5.21],[-5.15,-5.24],[-5.53,-5.28],[-5.93,-5.31],[-6.34,-5.36],[-6.79,-5.43],[-7.28,-5.5],[-7.8,-5.59],[-8.32,-5.68],[-8.83,-5.77],[-9.34,-5.85],[-9.87,-5.95],[-10.42,-6.04],[-10.99,-6.12],[-11.57,-6.19],[-12.17,-6.26],[-12.79,-6.34],[-13.41,-6.41],[-14.02,-6.46],[-14.62,-6.5],[-15.2,-6.53],[-15.77,-6.55],[-16.33,-6.56],[-16.89,-6.58],[-17.45,-6.61],[-18.0,-6.63],[-18.54,-6.65],[-19.03,-6.65],[-19.51,-6.62],[-19.97,-6.6],[-20.42,-6.57],[-20.82,-6.54],[-21.2,-6.51],[-21.56,-6.48],[-21.91,-6.44],[-22.23,-6.4],[-22.53,-6.35],[-22.82,-6.3],[-23.09,-6.24],[-23.36,-6.19],[-23.63,-6.13],[-23.89,-6.07],[-24.16,-6.01],[-24.42,-5.95],[-24.66,-5.88],[-24.89,-5.82],[-25.1,-5.75],[-25.3,-5.68],[-25.5,-5.6],[-25.67,-5.51],[-25.81,-5.39],[-25.93,-5.27],[-26.04,-5.16],[-26.14,-5.04],[-26.24,-4.93],[-26.34,-4.82],[-26.44,-4.72],[-26.52,-4.62],[-26.6,-4.52],[-26.69,-4.42],[-26.79,-4.32],[-26.89,-4.22],[-26.99,-4.12],[-27.11,-4.02],[-27.24,-3.92],[-27.38,-3.83],[-27.53,-3.75],[-27.69,-3.67],[-27.76,-3.63],[-27.76,-3.63],[-27.76,-3.63],[-27.76,-3.63],[-27.76,-3.63],[-27.76,-3.63],[-27.76,-3.63],[-27.76,-3.63]]},{"run":86,"drift":15.6,"alt":8.6,"fs":5.2,"p":[[0.01,-0.12],[-0.09,-0.14],[-0.21,-0.11],[-0.39,-0.06],[-0.66,-0.01],[-1.02,0.07],[-1.51,0.16],[-2.12,0.24],[-2.86,0.3],[-3.76,0.34],[-4.82,0.35],[-5.98,0.37],[-6.92,0.38],[-7.61,0.36],[-8.14,0.34],[-8.57,0.33],[-8.96,0.32],[-9.32,0.32],[-9.67,0.32],[-10.01,0.31],[-10.37,0.31],[-10.73,0.3],[-11.09,0.28],[-11.45,0.25],[-11.82,0.22],[-12.18,0.18],[-12.53,0.15],[-12.85,0.13],[-13.16,0.12],[-13.45,0.11],[-13.74,0.09],[-14.03,0.07],[-14.29,0.06],[-14.52,0.05],[-14.71,0.05],[-14.88,0.04],[-15.03,0.04],[-15.17,0.03],[-15.32,0.03],[-15.47,0.02],[-15.59,0.02],[-15.59,0.02],[-15.59,0.02],[-15.59,0.02],[-15.59,0.02],[-15.59,0.02],[-15.59,0.02],[-15.59,0.02]]}];
+const NS="http://www.w3.org/2000/svg",X0=-35,Y0=-16.5,W=60,H=33,plot=document.getElementById("plot");
+const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p&&p.append(e);return e};
+const svg=el("svg",{viewBox:`${X0} ${Y0} ${W} ${H}`,"aria-hidden":"true"},plot);
+el("circle",{cx:0,cy:0,r:15,fill:"none",stroke:"var(--ring)","stroke-width":1.5,"stroke-dasharray":"6 5"},svg);
+el("path",{d:"M15 15.6h10M15 15.2v.8M25 15.2v.8",stroke:"var(--ring)","stroke-width":1.5,fill:"none"},svg);
+const label=(x,y,t,s="")=>{const d=document.createElement("div");d.className="lab";d.textContent=t;d.style.cssText=`left:${(x-X0)/W*100}%;top:${(y-Y0)/H*100}%;${s}`;plot.append(d)};
+label(9.2,-14.9,"15 m limit");label(20,15.1,"10 m","transform:translate(-50%,-100%)");el("path",{d:"M-.2 -.9L-1 -8.6",stroke:"var(--ring)","stroke-width":1.5,fill:"none"},svg);label(-1,-8.8,"GPS lost here","transform:translate(-50%,-100%)");
+const line=p=>"M"+p.map(([x,y])=>x+" "+(-y)).join("L");
+F.sort((a,b)=>a.drift-b.drift);
+for(const f of F){const c=f.drift>15?"var(--over)":"var(--in)";
+ f.el=el("path",{class:"trk",stroke:c},svg);f.dot=el("circle",{r:.38,fill:c},svg)}
+for(const f of F){f.hit=el("path",{class:"hit",d:line(f.p)},svg);
+ const on=()=>{svg.classList.add("dim");F.forEach(g=>g.el.classList.toggle("on",g===f));info.textContent=`Flight ${f.run} was ${Math.round(f.alt)} m up when it lost GPS. It drifted ${f.drift} m.`};
+ const off=()=>{svg.classList.remove("dim");F.forEach(g=>g.el.classList.remove("on"))};
+ f.hit.addEventListener("pointerenter",on);f.hit.addEventListener("click",on);f.hit.addEventListener("pointerleave",off)}
+el("circle",{cx:0,cy:0,r:.45,fill:"var(--ink)"},svg);
+const info=document.getElementById("info"),clock=document.getElementById("clock"),END=Math.max(...F.map(f=>f.p.length))*.5;
+document.getElementById("rows").innerHTML=[...F].reverse().map(f=>`<tr><td>${f.run}</td><td>${f.alt} m</td><td>${f.drift} m</td></tr>`).join("");
+function draw(s){for(const f of F){const n=Math.min(f.p.length,Math.max(2,Math.floor(s/.5)+1)),q=f.p.slice(0,n),e=q[n-1];f.el.setAttribute("d",line(q));f.dot.setAttribute("cx",e[0]);f.dot.setAttribute("cy",-e[1])}
+ clock.textContent=s>=END?"All landed":`${Math.floor(s)} s after losing GPS`}
+let raf;function play(){cancelAnimationFrame(raf);if(matchMedia("(prefers-reduced-motion:reduce)").matches)return draw(END);const t0=performance.now();(function step(t){const s=Math.min(END,(t-t0)/1000*9);draw(Math.max(0,s));if(s<END)raf=requestAnimationFrame(step)})(t0)}
+draw(END);document.getElementById("replay").addEventListener("click",play);
+new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();play()}},{threshold:.45}).observe(plot);
+</script>
+</body>
+</html>
