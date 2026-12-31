@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ethan Beirne: sales and robot software testing</title>
-<meta name="description" content="Ethan Beirne finds out how robot software fails: drone fault tests, a navigation filter, and checks on robot training data.">
+<meta name="description" content="Ethan Beirne finds out how robot software fails: robot scoring tests, drone fault tests, a navigation filter, and checks on robot training data. Built with Claude Code.">
 <link rel="canonical" href="https://ethan-beirne.vercel.app/">
 <meta property="og:title" content="Ethan Beirne finds out how robot software fails">
-<meta property="og:description" content="Drone fault tests, a navigation filter, and checks on robot training data.">
+<meta property="og:description" content="Robot scoring tests, drone fault tests, a navigation filter, and checks on robot training data. Built with Claude Code.">
 <meta property="og:url" content="https://ethan-beirne.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://ethan-beirne.vercel.app/og.png">
@@ -62,6 +62,8 @@ section>h2{font-size:clamp(1.7rem,3.6vw,2.4rem);letter-spacing:-.025em;line-heig
 .proj h3{font-size:clamp(1.3rem,2.6vw,1.7rem);line-height:1.18;letter-spacing:-.018em;text-wrap:balance}
 .proj p{margin-top:.75rem;max-width:36em}
 .proj .link{font-weight:500}
+.proj video{display:block;width:100%;height:auto;border-radius:.35rem;background:var(--field)}.proj video+.fact{margin-top:1.4rem}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;font-size:.95rem;line-height:1.35;color:var(--soft);margin-bottom:.6rem}.pair b{display:block;font-weight:500;color:var(--ink)}
 .lim{color:var(--soft)}
 .big{font-size:clamp(2.6rem,6vw,3.8rem);font-weight:700;letter-spacing:-.04em;line-height:1}
 .fact{padding-top:.2rem}.fact p{margin-top:.4rem;color:var(--soft)}.fact+.fact{margin-top:1.4rem}
@@ -98,19 +100,35 @@ details{margin-top:.7rem;font-size:.95rem}summary{cursor:pointer;width:fit-conte
 <div class="plot" id="plot" role="img" aria-label="Map of 16 simulated drone flights after losing GPS, seen from above. Twelve end more than 15 meters from where they started, most of them to the west. The worst drifted 32.6 meters."></div>
 <div class="keys"><span><i style="background:var(--over)"></i>Drifted past 15 m</span><span><i style="background:var(--in)"></i>Stayed inside</span><button id="replay" type="button">Replay</button></div>
 <p id="info" aria-live="polite">Tap or point at a line to see that flight.</p>
-<figcaption>Simulated PX4 flights, seen from above. Each one was hovering when I cut its GPS, then landed blind. I flew 60 of these and 12 drifted past 15 m. All 12 are here, plus four that didn't. I only kept the full logs for these 16, but the results of all 60 are on GitHub. The 15 m limit is this project's own, not PX4's.</figcaption>
+<figcaption>Simulated PX4 flights, seen from above. Each one was hovering when its GPS was cut, then landed blind. There were 60 of these flights, and 12 drifted past 15 m. All 12 are here, plus four that didn't. Full logs were only kept for these 16, but the results of all 60 are on GitHub. The 15 m limit is this project's own, not PX4's.</figcaption>
 <details><summary>Show the numbers</summary><div class="tw"><table><thead><tr><th>Flight</th><th>Height when GPS was lost</th><th>Furthest drift</th></tr></thead><tbody id="rows"></tbody></table></div></details>
 </div>
 </figure>
 
 <div class="wrap">
 <section id="tests">
-<h2>Three tests, and what they can't tell you</h2>
+<h2>Four tests, and what they can't tell you</h2>
+<p class="plain">Claude Code, an AI coding agent, wrote the code in all four. <a href="#how">Here's who did what</a>.</p>
+
+<article class="proj">
+<div>
+<h3>Did the robot really do the job?</h3>
+<p>A simulated robot arm has to pick up a cube and put it in a tray. Six rules decide whether it worked, and a search tried to pass each one any way it could. It beat the loosest rule on 19 of 20 layouts. In 12 of those, the cube ended up outside the tray.</p>
+<p>The search found a hole in the simulator too. In the first version, the arm could squeeze the cube through the tray's wall and still score. That's fixed, and every result was redone.</p>
+<p class="lim">Simulation only. The robot is told where the cube is, so it doesn't need a camera. The scoring rules were made for this project. They aren't a company's.</p>
+<p class="link"><a href="https://github.com/ebeirne/robot-referee">See the robot scoring tests</a></p>
+</div>
+<div>
+<div class="pair"><span><b>Passes the loosest rule</b> by pushing the cube against the tray</span><span><b>Does the job:</b> picks it up and puts it in</span></div>
+<video src="robot.mp4" poster="robot.jpg" width="968" height="360" muted loop playsinline controls preload="none" aria-label="Two simulated robot arms start from the same position. The left one pushes the cube against the outside of the tray, and still passes the loosest rule. The right one picks the cube up and puts it in the tray."></video>
+<div class="fact"><div class="big">35%</div><p>chance that a robot that works 77% of the time ties or beats one that works 84% of the time, if each only gets 20 tries</p></div>
+</div>
+</article>
 
 <article class="proj">
 <div>
 <h3>What does a drone do when a sensor dies in mid-air?</h3>
-<p>I flew a simulated drone 300 times and broke the GPS, compass, barometer or battery in 240 of them. The other 60 had no fault. It passed five of the seven requirements for the drone, and losing GPS caused nearly every failure. My test setup missed its own target too: 32 flights needed a second try.</p>
+<p>A simulated drone flew 300 times, and its GPS, compass, barometer or battery was broken in 240 of them. The other 60 had no fault. It passed five of the seven requirements for the drone, and losing GPS caused nearly every failure. The test setup missed its own target too: 32 flights needed a second try.</p>
 <p>In PX4 v1.17.0, the command that's meant to switch off GPS does nothing in this simulator. So every flight has to prove its fault in the log, or it doesn't count.</p>
 <p class="lim">Simulator only, no wind, always hovering. PX4 has since rebuilt that command.</p>
 <p class="link"><a href="https://github.com/ebeirne/px4-fault-tests">See the PX4 tests</a></p>
@@ -124,7 +142,7 @@ details{margin-top:.7rem;font-size:.95rem}summary{cursor:pointer;width:fit-conte
 <article class="proj">
 <div>
 <h3>When a drone's position is wrong, does it know?</h3>
-<p>A navigation filter in C++ that watches for bad position data and raises a flag. I ran it 27,000 times on three real drone recordings it had never seen, 24,000 of them with a fault.</p>
+<p>A navigation filter in C++ that watches for bad position data and raises a flag. It ran 27,000 times on three real drone recordings it had never seen, 24,000 of them with a fault.</p>
 <p class="lim">The motion data is real, but the position fixes were simulated. The checks also make it less accurate when data arrives late or drops out, and 6% of fault-free runs raised a false alarm.</p>
 <p class="link"><a href="https://github.com/ebeirne/drone-nav-filter">See the navigation filter</a></p>
 </div>
@@ -139,7 +157,7 @@ details{margin-top:.7rem;font-size:.95rem}summary{cursor:pointer;width:fit-conte
 <article class="proj">
 <div>
 <h3>What's wrong with this robot recording?</h3>
-<p>Handoff checks robot training data before anyone uses it. I ran it on 6,640 public recordings. It flagged about 1%, not counting two datasets that repeat commands by design.</p>
+<p>Handoff checks robot training data before anyone uses it. It ran on 6,640 public recordings. It flagged about 1%, not counting two datasets that repeat commands by design.</p>
 <p>In a separate check, one public dataset turned out to use the same numbers for where the arm was and where it was told to go, one frame apart. <a href="https://github.com/huggingface/lerobot/issues/5184">I reported it to Hugging Face</a>. I also got <a href="https://github.com/s1g6r/rdq/pull/2">a small fix merged</a> into rdq, another tool that does this job.</p>
 <p class="lim">An outside user confirmed that fault, but Hugging Face hasn't replied yet. rdq covers more checks than Handoff does.</p>
 <p class="link"><a href="https://github.com/ebeirne/handoff">See Handoff</a></p>
@@ -158,7 +176,7 @@ details{margin-top:.7rem;font-size:.95rem}summary{cursor:pointer;width:fit-conte
 
 <section id="how">
 <h2>Who writes the code</h2>
-<p class="plain">Claude Code, an AI coding agent, wrote the code and tests in all three projects, and the pass or fail requirements in the two drone ones. I chose the projects, asked for lots of randomized runs, and approved each step. I'm learning the math and code behind them now.</p>
+<p class="plain">Claude Code, an AI coding agent, wrote the code, the tests and most of the write-ups in all four projects. It also wrote the scoring rules in the robot arm one and the pass or fail requirements in the two drone ones. It suggested the robot arm project, and I asked for it. I chose the other three. On those, I asked for lots of randomized runs and approved each step. I'm learning the math and code behind them now.</p>
 </section>
 
 <section id="experience">
@@ -203,6 +221,8 @@ function draw(s){for(const f of F){const n=Math.min(f.p.length,Math.max(2,Math.f
 let raf;function play(){cancelAnimationFrame(raf);if(matchMedia("(prefers-reduced-motion:reduce)").matches)return draw(END);const t0=performance.now();(function step(t){const s=Math.min(END,(t-t0)/1000*9);draw(Math.max(0,s));if(s<END)raf=requestAnimationFrame(step)})(t0)}
 draw(END);document.getElementById("replay").addEventListener("click",play);
 new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();play()}},{threshold:.45}).observe(plot);
+const vid=document.querySelector(".proj video");
+if(!matchMedia("(prefers-reduced-motion:reduce)").matches)new IntersectionObserver(e=>{e[0].isIntersecting?vid.play().catch(()=>{}):vid.pause()},{threshold:.5}).observe(vid);
 </script>
 </body>
 </html>
