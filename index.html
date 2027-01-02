@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ethan Beirne: sales and robot software testing</title>
-<meta name="description" content="Ethan Beirne finds out how robot software fails: robot scoring tests, drone fault tests, a navigation filter, and checks on robot training data. Built with Claude Code.">
+<title>Ethan Beirne: robot testing, deployment and sales</title>
+<meta name="description" content="Ethan Beirne finds out how robot software fails: a release check for robots, scoring tests, drone fault tests, a navigation filter, and checks on robot training data. Built with Claude Code.">
 <link rel="canonical" href="https://ethan-beirne.vercel.app/">
 <meta property="og:title" content="Ethan Beirne finds out how robot software fails">
-<meta property="og:description" content="Robot scoring tests, drone fault tests, a navigation filter, and checks on robot training data. Built with Claude Code.">
+<meta property="og:description" content="A release check for robots, scoring tests, drone fault tests, a navigation filter, and checks on robot training data. Built with Claude Code.">
 <meta property="og:url" content="https://ethan-beirne.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://ethan-beirne.vercel.app/og.png">
@@ -89,7 +89,7 @@ details{margin-top:.7rem;font-size:.95rem}summary{cursor:pointer;width:fit-conte
 <header><strong>Ethan Beirne</strong><nav aria-label="Page"><a href="#tests">Tests</a><a href="#experience">Experience</a><a href="#contact">Contact</a></nav></header>
 <main>
 <h1>I find out how robot software fails.</h1>
-<p class="lede">I use AI coding agents to break it on purpose, record what happens, and explain it in plain words. I'm open to sales, support and testing jobs, in New York or remote.</p>
+<p class="lede">I use AI coding agents to break it on purpose, record what happens, and explain it in plain words. I'm open to robot deployment, applications, testing and sales jobs, in New York or remote.</p>
 <div class="acts"><a class="btn" href="mailto:ethan.g.beirne@gmail.com">Email me</a><a href="https://github.com/ebeirne">GitHub</a><a href="https://www.linkedin.com/in/ethanbeirne">LinkedIn</a></div>
 </main>
 </div>
@@ -107,8 +107,25 @@ details{margin-top:.7rem;font-size:.95rem}summary{cursor:pointer;width:fit-conte
 
 <div class="wrap">
 <section id="tests">
-<h2>Four tests, and what they can't tell you</h2>
-<p class="plain">Claude Code, an AI coding agent, wrote the code in all four. <a href="#how">Here's who did what</a>.</p>
+<h2>What I tested, and what it can't tell you</h2>
+<p class="plain">Claude Code, an AI coding agent, wrote all the code. <a href="#how">Here's who did what</a>.</p>
+
+<article class="proj">
+<div>
+<h3>Is the new robot better, or did it get lucky?</h3>
+<p>You change a robot, test it again, and the score goes up. This check says whether that means anything: better, worse, or "can't tell yet", and how many more tries it would take to know. It reads a plain spreadsheet with one row per try.</p>
+<p>It also looks for what got worse behind a better total. One robot arm went from 83% to 89% with a short delay added, but it got worse at cubes that started close to it. It was tested again on 2,000 new starts, and the drop was still there.</p>
+<p class="lim">Small tests can't prove much. At 20 tries each, the check says "can't tell yet" 89% of the time, even when one version really is better. It has only been tried on this simulated arm.</p>
+<p class="link"><a href="https://github.com/ebeirne/robot-referee#is-the-new-version-better-or-was-it-luck">See the release check</a></p>
+</div>
+<div>
+<p class="barh">All tries: better</p>
+<div class="bars"><b>Before</b><div class="bar" style="--c:var(--ring)"><i style="width:70.1%"></i>83%</div><b>After</b><div class="bar" style="--c:var(--in)"><i style="width:75.8%"></i>89%</div></div>
+<p class="barh">Cube starts near the arm: worse</p>
+<div class="bars"><b>Before</b><div class="bar" style="--c:var(--ring)"><i style="width:73.9%"></i>87%</div><b>After</b><div class="bar" style="--c:var(--over)"><i style="width:69.7%"></i>82%</div></div>
+<div class="fact" style="margin-top:1.6rem"><div class="big">35%</div><p>chance that a robot that works 77% of the time ties or beats one that works 84% of the time, if each only gets 20 tries</p></div>
+</div>
+</article>
 
 <article class="proj">
 <div>
@@ -121,7 +138,6 @@ details{margin-top:.7rem;font-size:.95rem}summary{cursor:pointer;width:fit-conte
 <div>
 <div class="pair"><span><b>Passes the loosest rule</b> by pushing the cube against the tray</span><span><b>Does the job:</b> picks it up and puts it in</span></div>
 <video src="robot.mp4" poster="robot.jpg" width="968" height="360" muted loop playsinline controls preload="none" aria-label="Two simulated robot arms start from the same position. The left one pushes the cube against the outside of the tray, and still passes the loosest rule. The right one picks the cube up and puts it in the tray."></video>
-<div class="fact"><div class="big">35%</div><p>chance that a robot that works 77% of the time ties or beats one that works 84% of the time, if each only gets 20 tries</p></div>
 </div>
 </article>
 
@@ -176,7 +192,7 @@ details{margin-top:.7rem;font-size:.95rem}summary{cursor:pointer;width:fit-conte
 
 <section id="how">
 <h2>Who writes the code</h2>
-<p class="plain">Claude Code, an AI coding agent, wrote the code, the tests and most of the write-ups in all four projects. It also wrote the scoring rules in the robot arm one and the pass or fail requirements in the two drone ones. It suggested the robot arm project, and I asked for it. I chose the other three. On those, I asked for lots of randomized runs and approved each step. I'm learning the math and code behind them now.</p>
+<p class="plain">Claude Code, an AI coding agent, wrote the code, the tests and most of the write-ups in all four projects. It also wrote the scoring rules in the robot arm one and the pass or fail requirements in the two drone ones. It suggested the robot arm project and its release check, and I asked for both. I chose the other three. On those, I asked for lots of randomized runs and approved each step. I'm learning the math and code behind them now.</p>
 </section>
 
 <section id="experience">
